@@ -11,7 +11,9 @@ Releases are fully automated via GitHub Actions. To cut a new release:
    git push origin v1.2.3
    ```
 
-That's it. The [release workflow](.github/workflows/release.yml) will:
+That's it. You don't bump the version in code: the tag is the version. The [release workflow](.github/workflows/release.yml) will:
+- Check that the tag points to a commit on `main` (so it passed the required `build` check), and stop otherwise
+- Set the version that `lingua --version` prints from the tag (`v1.2.3` → `1.2.3`). Local builds print `dev`
 - Build a Universal Binary (arm64 + x86_64)
 - Create a GitHub Release and attach the binary
 - Update the Homebrew formula in [povio/homebrew-lingua](https://github.com/povio/homebrew-lingua)

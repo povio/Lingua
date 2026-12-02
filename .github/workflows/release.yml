@@ -15,6 +15,28 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history, so we can check the tag is on main
+
+      - name: Verify tag is on main
+        run: |
+          TAG_SHA=$(git rev-parse "${GITHUB_REF_NAME}^{commit}")
+          if ! git merge-base --is-ancestor "$TAG_SHA" origin/main; then
+            echo "::error::Tag ${GITHUB_REF_NAME} points to ${TAG_SHA}, which is not on main. Tag a commit on main."
+            exit 1
+          fi
+
+      - name: Set version from tag
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} is not in the vMAJOR.MINOR.PATCH format."
+            exit 1
+          fi
+          VERSION="${GITHUB_REF_NAME#v}"
+          FILE=Sources/LinguaLib/Common/Extensions/String+Extension.swift
+          sed -i '' "s/static let version = \".*\"/static let version = \"${VERSION}\"/" "$FILE"
+          # Fail the release if the constant moved and the replace didn't happen.
+          grep -q "static let version = \"${VERSION}\"" "$FILE"
 
       - name: Build arm64
         run: swift build --configuration release --arch arm64
