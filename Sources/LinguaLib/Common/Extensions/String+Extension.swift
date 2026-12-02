@@ -2,7 +2,8 @@ import Foundation
 
 public extension String {
   static let packageName = "Lingua"
-  static let version = "1.1.1"
+  // Set from the git tag by .github/workflows/release.yml. Local builds report "dev".
+  static let version = "dev"
   static let swiftLocalizedName = "\(String.packageName).swift"
   static let fileHeader = """
   This file was generated with Lingua command line tool. Please do not change it!
